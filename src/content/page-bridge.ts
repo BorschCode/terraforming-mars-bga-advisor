@@ -26,10 +26,6 @@ interface CardInfo {
   discount_cost?: number;
 }
 
-function isUtilityFrame(url: string): boolean {
-  return /\/frame\.html(?:[?#]|$)/i.test(url);
-}
-
 function buildSnapshot(): string | null {
   const g = (window as any).gameui;
   const gd = g?.gamedatas;
@@ -80,7 +76,6 @@ function buildSnapshot(): string | null {
 (function initBridge(): void {
   const win = globalThis as unknown as Record<string, unknown>;
   if (win[BRIDGE_INIT_FLAG]) return;
-  if (isUtilityFrame(window.location.href)) return;
   win[BRIDGE_INIT_FLAG] = true;
 
   let lastSnapshot = '';

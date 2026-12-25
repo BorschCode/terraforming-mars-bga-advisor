@@ -23,7 +23,7 @@ Target browser: Chrome **159.x** (unpacked build from `dist/`).
 2. Open DevTools (`F12`) → **Console** tab.
 3. Reload the replay page.
 4. Confirm:
-   - `[TM-Advisor] Observer attached to: game_play_area` appears **exactly once** (never `body`, never duplicated for `frame.html`).
+   - `[TM-Advisor] Observer attached to: game_play_area` appears **exactly once** (inside the `frame.html` iframe, which hosts the replay client; never on `body` or the outer `tablereplay` page).
    - Scoring summary (`Gen 1 | Phase: corporation_select`) is **not** spammed dozens of times when the replay is idle.
    - No `TypeError: Cannot read properties of null (reading 'ownerDocument')` or other `dojo.js` errors appear.
    - In **Elements**, `#game_play_area` has `data-tm-advisor-initialized="true"`.
@@ -120,7 +120,7 @@ load here because the manifest matches `*://boardgamearena.com/*`, but
 2. Open DevTools → **Console** and filter by `TM-Advisor`.
 3. Confirm exactly one log line:
    ```
-   [TM-Advisor] Skipping: no #game_play_area on this frame (gamepanel/lobby — expected).
+   [TM-Advisor] No #game_play_area in this frame yet (normal for gamepanel, lobby and replay wrapper).
    ```
 4. Confirm **no** `[TM-Advisor] Observer attached` line appears.
 5. Confirm **no** badges or Shadow DOM roots (`#tm-advisor-root`) are injected.

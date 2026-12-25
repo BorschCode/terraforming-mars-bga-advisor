@@ -137,26 +137,21 @@ export function hasRelevantMutations(mutations: readonly MutationRecordLike[]): 
 }
 
 /**
- * Identify replay utility iframes (e.g. frame.html) that should not host an
- * advisor observer.
+ * The replay page (tablereplay) runs the game client inside an iframe served
+ * from /archive/.../frame.html, so that frame must be treated as a game frame.
  */
-export function isUtilityFrameUrl(url: string): boolean {
-  const lower = url.toLowerCase();
-  return /\/frame\.html(?:[?#]|$)/.test(lower);
+export function isReplayFrameUrl(url: string): boolean {
+  return /\/frame\.html(?:[?#]|$)/i.test(url);
 }
 
 /**
- * Determine whether this frame should attach the MutationObserver.
- * Never attaches inside utility iframes or when game_play_area is absent.
+ * Attach the MutationObserver once, only in the frame that owns game_play_area.
  */
 export function shouldAttachObserver(params: {
-  url: string;
   hasGamePlayArea: boolean;
   alreadyInitialized: boolean;
 }): boolean {
-  if (params.alreadyInitialized) return false;
-  if (isUtilityFrameUrl(params.url)) return false;
-  return params.hasGamePlayArea;
+  return params.hasGamePlayArea && !params.alreadyInitialized;
 }
 
 /**

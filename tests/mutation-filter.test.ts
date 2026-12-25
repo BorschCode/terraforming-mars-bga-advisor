@@ -9,7 +9,7 @@ import {
   hasRelevantMutations,
   isExtensionAttributeName,
   isExtensionOwnedNode,
-  isUtilityFrameUrl,
+  isReplayFrameUrl,
   shouldAttachObserver,
   shouldIgnoreMutation,
 } from '../src/shared/mutation-filter.js';
@@ -154,25 +154,25 @@ describe('mutation-filter: extension ownership', () => {
 });
 
 describe('mutation-filter: iframe gating & init guards', () => {
-  it('identifies replay utility frame.html URLs', () => {
-    assert.equal(isUtilityFrameUrl('https://boardgamearena.com/frame.html'), true);
-    assert.equal(isUtilityFrameUrl('https://en.boardgamearena.com/archive/frame.html?v=1'), true);
-    assert.equal(isUtilityFrameUrl('https://boardgamearena.com/1/terraformingmars?table=123'), false);
-    assert.equal(isUtilityFrameUrl('https://boardgamearena.com/archive/replay/260610/?table=1'), false);
+  it('identifies the frame.html URL that hosts the replay client', () => {
+    assert.equal(
+      isReplayFrameUrl('https://boardgamearena.com/archive/archive/frame.html?version=261224-1011&table=1'),
+      true
+    );
+    assert.equal(isReplayFrameUrl('https://boardgamearena.com/tablereplay?version=1'), false);
+    assert.equal(isReplayFrameUrl('https://boardgamearena.com/1/terraformingmars?table=123'), false);
   });
 
-  it('only attaches observer when not initialized, not a utility frame, and game_play_area exists', () => {
+  it('attaches once wherever game_play_area exists, including the replay frame', () => {
     assert.equal(
       shouldAttachObserver({
-        url: 'https://boardgamearena.com/frame.html',
         hasGamePlayArea: true,
         alreadyInitialized: false,
       }),
-      false
+      true
     );
     assert.equal(
       shouldAttachObserver({
-        url: 'https://boardgamearena.com/tablereplay?version=1',
         hasGamePlayArea: false,
         alreadyInitialized: false,
       }),
@@ -180,7 +180,6 @@ describe('mutation-filter: iframe gating & init guards', () => {
     );
     assert.equal(
       shouldAttachObserver({
-        url: 'https://boardgamearena.com/tablereplay?version=1',
         hasGamePlayArea: true,
         alreadyInitialized: true,
       }),
@@ -188,7 +187,6 @@ describe('mutation-filter: iframe gating & init guards', () => {
     );
     assert.equal(
       shouldAttachObserver({
-        url: 'https://boardgamearena.com/1/terraformingmars?table=42',
         hasGamePlayArea: true,
         alreadyInitialized: false,
       }),
@@ -197,7 +195,6 @@ describe('mutation-filter: iframe gating & init guards', () => {
     // gamepanel loads the extension but has no #game_play_area — must be skipped.
     assert.equal(
       shouldAttachObserver({
-        url: 'https://boardgamearena.com/gamepanel?game=terraformingmars&table=12345',
         hasGamePlayArea: false,
         alreadyInitialized: false,
       }),

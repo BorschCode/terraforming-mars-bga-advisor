@@ -1,6 +1,6 @@
 {
   "name": "bga-tm-advisor",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Terraforming Mars card advisor for BoardGameArena",
   "private": true,
   "scripts": {

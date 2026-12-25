@@ -23,6 +23,7 @@ if (testFiles.length === 0) {
 await esbuild.build({
   entryPoints: testFiles,
   bundle: true,
+  packages: 'external',
   platform: 'node',
   format: 'esm',
   outdir: outDir,

@@ -14,7 +14,7 @@ import {
   createRafDebouncer,
   createStateSignature,
   hasRelevantMutations,
-  isUtilityFrameUrl,
+  isReplayFrameUrl,
   shouldAttachObserver,
 } from '../shared/mutation-filter.js';
 import { Card, Preferences, DEFAULT_PREFERENCES, GamePhase } from '../types';
@@ -189,7 +189,7 @@ function processCards(): void {
 
 /**
  * Find the authoritative game container. Never falls back to document.body so
- * replay utility iframes (frame.html) and outer wrappers never get an observer.
+ * outer wrappers (tablereplay, tableview) never get an observer.
  */
 function findGameContainer(): HTMLElement | null {
   return document.getElementById('game_play_area');
@@ -282,10 +282,10 @@ function loadPreferences(): void {
  */
 function isCandidateGameFrame(): boolean {
   const url = window.location.href.toLowerCase();
-  if (isUtilityFrameUrl(url)) return false;
   return (
     url.includes('terraformingmars') ||
     url.includes('tablereplay') ||
+    isReplayFrameUrl(url) ||
     url.includes('/replay/') ||
     document.title.toLowerCase().includes('terraforming mars') ||
     Boolean(document.getElementById('game_play_area')) ||
@@ -304,7 +304,6 @@ function tryInitialize(retriesLeft: number): void {
 
   if (
     shouldAttachObserver({
-      url: window.location.href,
       hasGamePlayArea: Boolean(gameArea),
       alreadyInitialized,
     })
@@ -316,12 +315,11 @@ function tryInitialize(retriesLeft: number): void {
     return;
   }
 
-  // Stop immediately if this container/document is already initialized or is a utility frame.
-  if (alreadyInitialized || isUtilityFrameUrl(window.location.href)) return;
+  if (alreadyInitialized) return;
 
   // Log once when a candidate frame lacks #game_play_area (e.g. gamepanel, lobby).
   if (retriesLeft === MAX_INIT_RETRIES && isCandidateGameFrame() && !gameArea) {
-    console.log('[TM-Advisor] Skipping: no #game_play_area on this frame (gamepanel/lobby — expected).');
+    console.log('[TM-Advisor] No #game_play_area in this frame yet (normal for gamepanel, lobby and replay wrapper).');
   }
 
   if (retriesLeft > 0 && isCandidateGameFrame()) {
@@ -333,7 +331,6 @@ function tryInitialize(retriesLeft: number): void {
 function bootstrap(): void {
   const win = globalThis as unknown as Record<string, unknown>;
   if (win[WINDOW_INIT_FLAG]) return;
-  if (isUtilityFrameUrl(window.location.href)) return;
 
   win[WINDOW_INIT_FLAG] = true;
   console.log('[TM-Advisor] Content script loaded on BGA');
