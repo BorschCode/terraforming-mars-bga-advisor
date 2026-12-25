@@ -105,3 +105,31 @@ Expected:
 - `badgesInsideDojoCards`: `0`
 - `dimClassesOnDojoCards`: `0`
 - `badgesInOverlay`: matches visible rateable cards
+
+---
+
+## 5. CI & Release Flow
+
+### Every push / pull request — `ci.yml`
+
+GitHub Actions runs automatically on every push and every pull request:
+
+1. `npm ci` — clean install
+2. `npm run typecheck` — TypeScript strict check
+3. `npm test` — all `node:test` suites (28 assertions)
+4. `npm run build` — esbuild bundle to `dist/`
+
+All four steps must be green before merging.
+
+### Publishing a release — `release.yml`
+
+1. Bump `version` in `manifest.json` (and `src/popup/popup.html` footer if desired).
+2. Commit, push, and create a **GitHub Release** (tag e.g. `v0.3.2`).
+3. The `release.yml` workflow triggers automatically on `release: published`:
+   - Runs the same four-step gate as CI.
+   - Smoke-checks that all required `dist/` outputs exist (`manifest.json`, bundled scripts, `styles/overlay.css`, `popup/`).
+   - Packages `dist/` into `bga-tm-advisor-<tag>.zip`.
+   - Uploads the zip as a release asset via `gh release upload`.
+4. Download the zip from the GitHub Release page, unzip, and **Load unpacked** the `dist/` folder in `chrome://extensions`.
+
+> `workflow_dispatch` is also enabled on `release.yml` for manual dry runs without publishing a release.
