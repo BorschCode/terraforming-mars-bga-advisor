@@ -87,8 +87,8 @@
   color: #fff;
 }
 .tm-advisor-badge.tier-c {
-  background: linear-gradient(135deg, #f9a825, #fdd835);
-  color: #222;
+  background: linear-gradient(135deg, #455a64, #607d8b);
+  color: #fff;
 }
 .tm-advisor-badge.tier-d {
   background: linear-gradient(135deg, #e65100, #ef6c00);
