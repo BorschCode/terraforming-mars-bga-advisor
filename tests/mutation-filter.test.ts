@@ -194,6 +194,15 @@ describe('mutation-filter: iframe gating & init guards', () => {
       }),
       true
     );
+    // gamepanel loads the extension but has no #game_play_area — must be skipped.
+    assert.equal(
+      shouldAttachObserver({
+        url: 'https://boardgamearena.com/gamepanel?game=terraformingmars&table=12345',
+        hasGamePlayArea: false,
+        alreadyInitialized: false,
+      }),
+      false
+    );
   });
 });
 

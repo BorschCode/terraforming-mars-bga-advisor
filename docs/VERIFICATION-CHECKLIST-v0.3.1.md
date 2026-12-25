@@ -108,7 +108,37 @@ Expected:
 
 ---
 
-## 5. CI & Release Flow
+## 5. `gamepanel` — Expected Skip (No Overlay)
+
+`https://boardgamearena.com/gamepanel?game=terraformingmars&table=<id>` is a
+BGA metasite page (game lobby / info panel). The extension content scripts
+load here because the manifest matches `*://boardgamearena.com/*`, but
+`#game_play_area` is absent, so the advisor correctly skips initialization.
+
+**How to verify:**
+1. Open a `gamepanel` URL in Chrome with the extension loaded.
+2. Open DevTools → **Console** and filter by `TM-Advisor`.
+3. Confirm exactly one log line:
+   ```
+   [TM-Advisor] Skipping: no #game_play_area on this frame (gamepanel/lobby — expected).
+   ```
+4. Confirm **no** `[TM-Advisor] Observer attached` line appears.
+5. Confirm **no** badges or Shadow DOM roots (`#tm-advisor-root`) are injected.
+
+**Out-of-scope BGA host errors** — the following are platform faults unrelated
+to the extension; filter them out by using the `TM-Advisor` Console filter:
+
+| Error | Source | Reason |
+|---|---|---|
+| `null.toString()` / `null.replace()` | `ly_metasite.js`, `dojo.js` | BGA metasite JS bugs |
+| `gamestats.js` network errors | BGA analytics | Third-party script |
+| CSP `blob:` violations | BGA page | Host CSP policy |
+| `web-vitals` fetch errors | `unpkg.com` | Third-party CDN |
+| `tableinfos.html` / `getGames.html` XHR errors | BGA metasite | Host API calls |
+
+---
+
+## 6. CI & Release Flow
 
 ### Every push / pull request — `ci.yml`
 

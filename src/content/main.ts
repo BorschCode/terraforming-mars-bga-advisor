@@ -319,6 +319,11 @@ function tryInitialize(retriesLeft: number): void {
   // Stop immediately if this container/document is already initialized or is a utility frame.
   if (alreadyInitialized || isUtilityFrameUrl(window.location.href)) return;
 
+  // Log once when a candidate frame lacks #game_play_area (e.g. gamepanel, lobby).
+  if (retriesLeft === MAX_INIT_RETRIES && isCandidateGameFrame() && !gameArea) {
+    console.log('[TM-Advisor] Skipping: no #game_play_area on this frame (gamepanel/lobby — expected).');
+  }
+
   if (retriesLeft > 0 && isCandidateGameFrame()) {
     window.setTimeout(() => tryInitialize(retriesLeft - 1), INIT_RETRY_MS);
   }
